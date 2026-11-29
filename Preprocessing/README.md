@@ -1,6 +1,6 @@
 # Data Preprocessing & Cohort Extraction Pipeline
 
-This directory contains the complete end-to-end data extraction, preprocessing, and feature engineering pipeline for the Final Year Project: **IoT-Integrated AI System for Pneumonia Risk Prediction Using Temporal Physiological Monitoring and Machine Learning**.
+This directory contains the complete end-to-end data extraction, preprocessing, and feature engineering pipeline for the Final Year Project: **Machine Learning-Based Pneumonia Risk Prediction Using Temporal Physiological Data**.
 
 ---
 
