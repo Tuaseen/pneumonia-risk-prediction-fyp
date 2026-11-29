@@ -1,6 +1,8 @@
-# eICU External Validation: Retained Final Experiments
+# eICU External Validation: Archived Model V1 ($\tau = 0.53$) & Reference Runs
 
-This directory contains the finalized, reproducible deliverables for the external validation of the frozen Stage 2 v2 pneumonia risk prediction model on the eICU Collaborative Research Database Demo cohort ($N = 460$: 230 Pneumonia cases, 230 Non-pneumonia controls across 168 hospitals).
+> **Note:** This directory preserves the archived **Model V1 (`stage2_v2.joblib`, $\tau = 0.53$)** external validation artifacts used for the V1 vs. V2 comparison in Table 5.4 of the thesis. The **final deployed Model V2 (`stage2_v2_temp_corrected.joblib`, $\tau = 0.49$)** eICU metrics reported in Table 5.2 are stored in [`pneumonia-assistant-main/pneumonia-assistant/models/stage2_v2_temp_corrected_metrics.json`](../pneumonia-assistant-main/pneumonia-assistant/models/stage2_v2_temp_corrected_metrics.json) and reproduced by `training/evaluate_v2_final.py`.
+
+This directory contains the reproducible deliverables for the external validation of the frozen Stage 2 v2 (Model V1) pneumonia risk prediction model on the eICU Collaborative Research Database Demo cohort ($N = 460$: 230 Pneumonia cases, 230 Non-pneumonia controls).
 
 Per the study protocol, the frozen model (`stage2_v2.joblib`) was kept strictly separate and unmodified in [`.../pneumonia-assistant/models/`](file:///home/tuaseen/Downloads/pneumonia-assistant-main/pneumonia-assistant/models/). Exactly two experiments are retained in this repository:
 

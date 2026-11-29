@@ -10,10 +10,10 @@ RECOMMENDATIONS = {
             "unwell or your symptoms get worse, contact a doctor."),
     "Pending": ("Your readings need a closer look, but some information is missing. Please answer the "
                 "questions or add what is missing so the full check can run."),
-    "Moderate": ("Some readings are outside the usual range. Keep wearing your device and check again "
+    "Moderate": ("Some readings are outside the usual range. Log another set of readings and check again "
                  "within 24 hours. Contact a doctor if you feel worse or develop a cough, fever or "
                  "breathing problems."),
-    "Watch": ("The full check flagged a possible concern. It will be checked again in the next 4 to 24 "
+    "Watch": ("The full check flagged a possible concern. It will be checked again in the next 4 to 36 "
               "hours to confirm. If you feel worse in the meantime or become short of breath, contact a "
               "doctor without waiting."),
     "High": ("Your results suggest a raised risk of a chest infection such as pneumonia. Please contact a "
@@ -34,7 +34,7 @@ CRITICAL_NOTICE = ("Some of your readings are at a level that needs attention no
                    "confusion, call Rescue 1122.")
 DISCLAIMER = "This app gives guidance only. It cannot diagnose pneumonia or replace a doctor."
 SCORE_NOTE = "Risk scores are model scores, not probabilities of pneumonia."
-STAGE1_MISSING_NOTE = "Some device readings are missing, so the check could not run yet."
+STAGE1_MISSING_NOTE = "Some vital sign readings are missing, so the check could not run yet."
 
 
 def lead_text(alerts: list[dict]) -> str | None:
