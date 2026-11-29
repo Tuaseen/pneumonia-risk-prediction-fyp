@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/report_exporter.dart';
 import '../domain/models.dart';
 
 // --- Color Palette matching Web Frontend ---
@@ -906,6 +907,27 @@ class PatientReportDialog extends StatelessWidget {
                       ],
                     ),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final ok = await downloadClinicalReportPdf(assessment, profile);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(ok
+                                ? 'Clinical summary PDF downloaded.'
+                                : 'PDF download is supported in the web browser.'),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.download_rounded, size: 16),
+                    label: const Text('Download PDF'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   IconButton(
                     icon: const Icon(Icons.close, color: textMuted),
                     onPressed: () => Navigator.of(context).pop(),

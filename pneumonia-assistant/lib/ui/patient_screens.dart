@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_store.dart';
+import '../data/lab_file_picker.dart';
 import '../domain/models.dart';
 import 'design.dart';
 
@@ -165,6 +166,39 @@ class _DailyCheckCardState extends State<_DailyCheckCard> {
   bool _running = false;
   bool _showVitalsInputs = false;
   bool _showLabsInputs = false;
+  bool _extractingLabs = false;
+  String? _attachedLabFileName;
+
+  Future<void> _pickAndExtractLabs() async {
+    final picked = await pickLabReportFile();
+    if (picked == null || !mounted) return;
+    setState(() {
+      _attachedLabFileName = picked.name;
+      _extractingLabs = true;
+    });
+    final extracted = await widget.store.extractLabsFromFile(
+      filename: picked.name,
+      mimeType: picked.mimeType,
+      bytes: picked.bytes,
+    );
+    if (!mounted) return;
+    setState(() {
+      _extractingLabs = false;
+      if (extracted['wbc'] != null) _wbcCtrl.text = extracted['wbc']!.toString();
+      if (extracted['crp'] != null) _crpCtrl.text = extracted['crp']!.toString();
+      if (extracted['neutrophils'] != null) _neutCtrl.text = extracted['neutrophils']!.toString();
+      if (extracted['lymphocytes'] != null) _lymphCtrl.text = extracted['lymphocytes']!.toString();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          extracted.isNotEmpty
+              ? 'Attached ${picked.name} and auto-filled ${extracted.length} lab value(s). Please review below.'
+              : 'Attached ${picked.name}. Could not auto-read values; please enter them below.',
+        ),
+      ),
+    );
+  }
 
   // Optional vitals controllers
   final _spo2Ctrl = TextEditingController();
@@ -360,7 +394,7 @@ class _DailyCheckCardState extends State<_DailyCheckCard> {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      'Optional: Measured Vitals (BP Monitor / Pulse Oximeter / Thermometer)',
+                      'Measured Vitals (BP Monitor / Pulse Oximeter / Thermometer)',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -481,6 +515,54 @@ class _DailyCheckCardState extends State<_DailyCheckCard> {
             ),
           ),
           if (_showLabsInputs) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _extractingLabs ? null : _pickAndExtractLabs,
+                    icon: _extractingLabs
+                        ? const SizedBox(
+                            width: 15,
+                            height: 15,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.upload_file_rounded, size: 17),
+                    label: Text(_extractingLabs
+                        ? 'Reading Lab Report…'
+                        : 'Upload Lab Report (Pic or PDF)'),
+                  ),
+                ),
+              ],
+            ),
+            if (_attachedLabFileName != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: labThemeColor.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.attach_file_rounded, size: 15, color: labThemeColor),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _attachedLabFileName!,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textPrimary),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => setState(() => _attachedLabFileName = null),
+                      child: const Icon(Icons.close, size: 16, color: textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [

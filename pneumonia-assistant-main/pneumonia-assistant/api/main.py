@@ -7,6 +7,8 @@ Callers authenticate with either X-API-Key (devices, scripts) or a Firebase ID
 token (web app users); see api/auth.py for who may see what.
 """
 
+import base64
+import binascii
 import os
 import secrets
 from datetime import datetime, timezone
@@ -52,6 +54,13 @@ class ChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     patient_id: str | None = None          # patients: always their own; doctors/services: required
     conversation_id: str | None = None
+
+
+class LabExtractIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(min_length=1, max_length=255)
+    mime_type: str = Field(default="", max_length=120)
+    content_base64: str = Field(min_length=1, max_length=12_000_000)
 
 
 def default_agent_factory(tool_client):
@@ -383,6 +392,18 @@ def create_app(repo=None, predictor: Predictor | None = None, api_key: str | Non
                          "amber_zone": amber,
                          "features_stage1": record.get("features_stage1"),
                          "features_stage2": f2}}
+
+    @router.post("/labs/extract")
+    def extract_labs_route(body: LabExtractIn):
+        """Extract WBC, neutrophils %, lymphocytes %, and CRP from an uploaded lab PDF or image."""
+        from api.lab_extractor import extract_labs
+        try:
+            raw = base64.b64decode(body.content_base64, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(status_code=422, detail="Invalid base64 file content.")
+        if len(raw) > 8 * 1024 * 1024:
+            raise HTTPException(status_code=422, detail="Lab file exceeds 8 MB limit.")
+        return extract_labs(raw, filename=body.filename, mime_type=body.mime_type)
 
     @router.get("/patients/{patient_id}/assessments")
     def list_assessments(patient_id: str, limit: int = Query(30, ge=1, le=100),

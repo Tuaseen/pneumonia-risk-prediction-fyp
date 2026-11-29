@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_store.dart';
+import '../data/report_exporter.dart';
 import '../domain/models.dart';
 import 'design.dart';
 
@@ -782,17 +783,41 @@ class _DoctorDiagnosticSummaryCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                          onPressed: onOpenReport,
+                          icon: const Icon(Icons.description_outlined, size: 16),
+                          label: const Text('Open Formal Clinical Report'),
                         ),
-                        onPressed: onOpenReport,
-                        icon: const Icon(Icons.description_outlined, size: 16),
-                        label: const Text('Open Formal Clinical Report'),
-                      ),
+                        if (assessment != null)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                            onPressed: () async {
+                              final ok = await downloadClinicalReportPdf(assessment!, profile);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(ok
+                                        ? 'Clinical summary PDF downloaded.'
+                                        : 'PDF download is supported in the web browser.'),
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.download_rounded, size: 16),
+                            label: const Text('Download Report PDF'),
+                          ),
+                      ],
                     ),
                   ],
                 ),

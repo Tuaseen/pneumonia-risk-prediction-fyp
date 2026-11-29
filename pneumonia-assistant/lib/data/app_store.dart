@@ -1312,6 +1312,39 @@ class AppStore extends ChangeNotifier {
     }
   }
 
+  Future<Map<String, double>> extractLabsFromFile({
+    required String filename,
+    required String mimeType,
+    required List<int> bytes,
+  }) async {
+    if (!(apiOnline || await checkApiConnection())) {
+      return {};
+    }
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$apiUrl/labs/extract'),
+            headers: await _apiHeaders(),
+            body: jsonEncode({
+              'filename': filename,
+              'mime_type': mimeType,
+              'content_base64': base64Encode(bytes),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final raw = (data['extracted'] as Map?) ?? {};
+        final out = <String, double>{};
+        raw.forEach((k, v) {
+          if (v is num) out[k.toString()] = v.toDouble();
+        });
+        return out;
+      }
+    } catch (_) {}
+    return {};
+  }
+
   final Map<String, Set<int>> _doctorChecklists = {};
 
   Set<int> getDoctorChecklist(String patientId) {
