@@ -1,8 +1,8 @@
 # Pneumonia Assistant
 
-Flutter cross-platform application (Android, iOS, Desktop, and Web) for the Final Year Project: **IoT-Integrated AI System for Pneumonia Risk Prediction Using Temporal Physiological Monitoring and Machine Learning**.
+Flutter cross-platform application (Android, iOS, Desktop, and Web) for the Final Year Project: **Machine Learning-Based Pneumonia Risk Prediction Using Temporal Physiological Data**. Vital signs are entered manually by the user; no sensor hardware is part of this prototype.
 
-This application directly mirrors the design, clinical workflow, risk bands, and features of the Next.js clinical web frontend, transformed into a native, standalone application.
+It is the final client for the project: every risk score comes from the FastAPI backend's models, and if the API is unreachable the app says so and shows no score.
 
 ---
 
@@ -26,8 +26,8 @@ This application directly mirrors the design, clinical workflow, risk bands, and
      - **Blood Oxygen** (`%`, typical 95–100).
      - **Body Temperature** (`°F`, typical 97.0–99.0).
      - **Lab Results Widget** (WBC, Neutrophils, Lymphocytes, CRP).
-   - **Critical Alerts Banner:** Immediate red alert panel if physiological readings are critical (e.g. SpO₂ < 90%, RR ≥ 24/min, fever > 100.4°F, hypotension < 90 mmHg).
-   - **Pneumonia Risk Status Card:** Colored risk band, percentage probability score from the Stage 2 model, and clear clinical recommendations.
+   - **Critical Alerts Banner:** Immediate red alert panel when any reading in the last 24 hours is critical: SpO₂ < 90%, respiratory rate > 30/min or systolic blood pressure < 90 mmHg (computed by the backend, `api/safety.py`).
+   - **Pneumonia Risk Status Card:** Colored risk band, the model's risk score (a risk score, not a probability or percentage chance), and the backend's fixed advice text.
 
 3. **Clinical Quick Check:**
    - Daily screening covering the exact 4 clinical symptoms:

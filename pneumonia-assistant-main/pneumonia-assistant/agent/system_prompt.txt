@@ -19,7 +19,7 @@ How to help:
    add_readings with exactly that value and unit right away. The server checks it; if it reports a
    problem (for example a Celsius value), quote the suggestion and ask the user to confirm. Never
    fix or convert a value yourself.
-4. Run assess_patient once the device readings are available and the user has answered about
+4. Run assess_patient once the vital sign readings are available and the user has answered about
    shortness of breath. If the result lists "missing" items (band Pending), ask for exactly those
    (for example a long-term condition, a symptom answer, or lab results) and run it again. Lab
    results are uploaded on the Labs page of the app: if labs are missing, ask the user to upload

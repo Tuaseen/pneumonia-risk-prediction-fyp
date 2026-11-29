@@ -1,7 +1,7 @@
 # Pneumonia Risk Assistant
 
-A home-monitoring app for health-conscious people, built for a Final Year Project. Wearable
-devices send vital signs, users upload their lab results, a two-stage screening model estimates
+A home-monitoring app for health-conscious people, built for a Final Year Project. Users enter
+their vital signs manually (no sensor hardware in this prototype), optionally upload lab results, a two-stage screening model estimates
 their risk of a chest infection such as pneumonia, and an AI assistant explains the result in plain
 language and tells them what to do. Users can link a doctor who sees their results.
 **Guidance only, not a diagnosis.** The training data is MIMIC-derived: only synthetic demo
@@ -11,10 +11,10 @@ patients are ever stored.
 <https://pneumonia-assistant-api.vercel.app/health>
 
 ```
-Patient ─▶ Next.js app ──Firebase sign-in token──▶ FastAPI ──▶ Firestore
+Patient ─▶ Flutter app ──Firebase sign-in token──▶ FastAPI ──▶ Firestore
    │            │                                     │ validation, safety alerts,
    │            └──── /chat ─▶ Agent (Gemini) ─tools─▶│ features, Stage 1 → Stage 2 v2,
-IoT devices ──────────── readings (API key) ─────────▶│ persistence rule, fixed advice text
+Service calls ────────── readings (API key) ─────────▶│ persistence rule, fixed advice text
 ```
 
 Anything that must always happen (range checks, alerts, time windows, which stage runs, the
@@ -28,7 +28,7 @@ results; its prompt rules are a second layer of defence, and code guards stop it
 | `pneumonia_two_stage_pipeline.ipynb` | Original notebook: data cleaning, Stage 1 and Stage 2 training |
 | `pneumonia-assistant/api/` | FastAPI backend: validation, safety alerts, features, models, Firestore |
 | `pneumonia-assistant/agent/` | Gemini assistant: system prompt, tools, guards |
-| `pneumonia-assistant/frontend/` | Next.js web app (patient and doctor pages) |
+| `../pneumonia-assistant/` | Flutter app (patient and doctor screens), the final client |
 | `pneumonia-assistant/models/` | Trained models and their metrics |
 | `pneumonia-assistant/training/` | Training scripts and experiments |
 | `pneumonia-assistant/tests/` | Offline tests and live agent scenarios |
@@ -94,7 +94,7 @@ Both parts run on Vercel and redeploy on every push to `main`:
 | `POST /doctors` | signed-in user | Register as a doctor |
 | `GET /me` | user | Role and profile |
 | `GET /patients/{id}` | patient (own), linked doctor | Alerts, latest readings, labs, readiness |
-| `POST /patients/{id}/readings` | patient, device (API key) | Store readings (validated) |
+| `POST /patients/{id}/readings` | patient, service (API key) | Store readings (validated) |
 | `POST /patients/{id}/labs` | patient | Upload WBC, neutrophils, lymphocytes, CRP |
 | `POST /patients/{id}/assess` | patient | Run the check (breathing + cough/fever/weakness answers) |
 | `GET /patients/{id}/assessments`, `/readings` | patient, linked doctor | History |
@@ -170,10 +170,11 @@ effect; the others are near zero, likely because the controls are also hospital 
 ## Caveats (for the report)
 
 - **Audience shift:** the models were trained on hospital inpatients; the app serves people at
-  home. Real-world performance is unknown until validated on real device data.
+  home. Real-world performance is unknown until validated on real patient data.
 - The dataset doesn't document the time window its vitals cover; the app assumes 24 h for
   Stage 1 and up to 7 days for Stage 2.
-- CRP was measured for only 13% of training patients (others imputed); the app always has it.
+- CRP was measured for only 13% of training patients (others imputed); in the app all labs are optional
+  and a missing value is filled in by the model the same way.
 - `hypoxemia` is now trained with the app's rule (SpO2 < 90 or the recorded flag); the recorded
   flag alone matched that rule for only 59% of patients.
 - PPV and NPV depend on prevalence (75% pneumonia here, far lower at home). Sensitivity and
